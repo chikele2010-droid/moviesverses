@@ -1,0 +1,6 @@
+{
+  "name": "MoviesVerse",
+  "description": "Your universe of movies — dark cinematic movie discovery app powered by TMDB with trending films, search, share actions, and YouTube trailers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

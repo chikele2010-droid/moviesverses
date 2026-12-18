@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">MoviesVerse</string>
+    <string name="brand_wordmark">MOVIESVERSE</string>
+    <string name="brand_slogan">Your universe of movies</string>
+    <string name="search_movies_placeholder">Search movies, genres, titles…</string>
+    <string name="clear_search">Clear search</string>
+    <string name="navigate_back">Navigate back</string>
+    <string name="share_movie">Share movie</string>
+    <string name="share_trailer">Share trailer</string>
+    <string name="watch_trailer">Watch Trailer</string>
+    <string name="details">Details</string>
+    <string name="trending_today">Today</string>
+    <string name="trending_week">This Week</string>
+    <string name="section_trending_now">Trending Now</string>
+    <string name="section_now_playing">In Theaters</string>
+    <string name="section_top_rated">Top Rated</string>
+    <string name="section_upcoming">Coming Soon</string>
+    <string name="section_storyline">Storyline</string>
+    <string name="section_trailers">Trailers &amp; Videos</string>
+    <string name="section_cast">Top Cast</string>
+    <string name="section_similar">More Like This</string>
+    <string name="no_trailers_available">No YouTube trailers available for this movie yet.</string>
+    <string name="no_search_results_title">No movies found</string>
+    <string name="no_search_results_subtitle">Try a different title or clear your genre filter.</string>
+    <string name="retry">Retry</string>
+    <string name="open_in_youtube">Open in YouTube</string>
+    <string name="close_player">Close player</string>
+    <string name="tmdb_attribution">Powered by TMDB</string>
+    <string name="api_key_missing_title">TMDB API Key Required</string>
+    <string name="api_key_missing_message">Add your TMDB_API_KEY in the AI Studio Secrets panel to load live trending movies, posters, and YouTube trailers.</string>
+    <string name="share_chooser_title">Share Movie</string>
+</resources>

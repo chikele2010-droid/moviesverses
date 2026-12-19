@@ -88,6 +88,8 @@ import com.example.ui.util.ShareHelper
 @Composable
 fun HomeScreen(
     onMovieClick: (Int) -> Unit,
+    savedMovieIds: Set<Int> = emptySet(),
+    onToggleSave: ((MovieSummary) -> Unit)? = null,
     viewModel: HomeViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -163,6 +165,8 @@ fun HomeScreen(
                 isSearchMode -> {
                     SearchResultsContent(
                         uiState = uiState,
+                        savedMovieIds = savedMovieIds,
+                        onToggleSave = onToggleSave,
                         onMovieClick = onMovieClick,
                         onShareMovie = { ShareHelper.shareMovieSummary(context, it) }
                     )
@@ -198,6 +202,8 @@ fun HomeScreen(
                             genre = uiState.selectedGenre!!,
                             isLoading = uiState.isLoadingGenre,
                             movies = uiState.genreResults,
+                            savedMovieIds = savedMovieIds,
+                            onToggleSave = onToggleSave,
                             onMovieClick = onMovieClick,
                             onShareMovie = { ShareHelper.shareMovieSummary(context, it) }
                         )
@@ -205,6 +211,8 @@ fun HomeScreen(
                         DiscoveryFeedContent(
                             feed = content.feed,
                             isLoadingHeroTrailer = uiState.isLoadingHeroTrailer,
+                            savedMovieIds = savedMovieIds,
+                            onToggleSave = onToggleSave,
                             onWatchHeroTrailer = { hero ->
                                 viewModel.playHeroTrailer(hero.id)
                             },
@@ -404,6 +412,8 @@ private fun GenreFilterBar(
 private fun DiscoveryFeedContent(
     feed: HomeFeed,
     isLoadingHeroTrailer: Boolean,
+    savedMovieIds: Set<Int>,
+    onToggleSave: ((MovieSummary) -> Unit)?,
     onWatchHeroTrailer: (MovieSummary) -> Unit,
     onMovieClick: (Int) -> Unit,
     onShareMovie: (MovieSummary) -> Unit
@@ -420,6 +430,8 @@ private fun DiscoveryFeedContent(
                 HeroTrendingSpotlight(
                     movie = heroMovie,
                     isLoadingTrailer = isLoadingHeroTrailer,
+                    isSaved = savedMovieIds.contains(heroMovie.id),
+                    onToggleSave = onToggleSave?.let { handler -> { handler(heroMovie) } },
                     onWatchTrailer = { onWatchHeroTrailer(heroMovie) },
                     onOpenDetails = { onMovieClick(heroMovie.id) },
                     onShare = { onShareMovie(heroMovie) }
@@ -432,6 +444,8 @@ private fun DiscoveryFeedContent(
                 title = stringResource(R.string.section_trending_now),
                 movies = feed.trending,
                 showRankNumbers = true,
+                savedMovieIds = savedMovieIds,
+                onToggleSave = onToggleSave,
                 onMovieClick = onMovieClick,
                 onShareMovie = onShareMovie
             )
@@ -441,6 +455,8 @@ private fun DiscoveryFeedContent(
             MovieRailSection(
                 title = stringResource(R.string.section_now_playing),
                 movies = feed.nowPlaying,
+                savedMovieIds = savedMovieIds,
+                onToggleSave = onToggleSave,
                 onMovieClick = onMovieClick,
                 onShareMovie = onShareMovie
             )
@@ -450,6 +466,8 @@ private fun DiscoveryFeedContent(
             MovieRailSection(
                 title = stringResource(R.string.section_top_rated),
                 movies = feed.topRated,
+                savedMovieIds = savedMovieIds,
+                onToggleSave = onToggleSave,
                 onMovieClick = onMovieClick,
                 onShareMovie = onShareMovie
             )
@@ -459,6 +477,8 @@ private fun DiscoveryFeedContent(
             MovieRailSection(
                 title = stringResource(R.string.section_upcoming),
                 movies = feed.upcoming,
+                savedMovieIds = savedMovieIds,
+                onToggleSave = onToggleSave,
                 onMovieClick = onMovieClick,
                 onShareMovie = onShareMovie
             )
@@ -468,7 +488,6 @@ private fun DiscoveryFeedContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
@@ -493,6 +512,8 @@ private fun DiscoveryFeedContent(
 @Composable
 private fun SearchResultsContent(
     uiState: HomeUiState,
+    savedMovieIds: Set<Int>,
+    onToggleSave: ((MovieSummary) -> Unit)?,
     onMovieClick: (Int) -> Unit,
     onShareMovie: (MovieSummary) -> Unit
 ) {
@@ -527,6 +548,8 @@ private fun SearchResultsContent(
             MovieGridContent(
                 headerTitle = "Results for \"${uiState.searchQuery.trim()}\"",
                 movies = uiState.searchResults,
+                savedMovieIds = savedMovieIds,
+                onToggleSave = onToggleSave,
                 onMovieClick = onMovieClick,
                 onShareMovie = onShareMovie
             )
@@ -539,6 +562,8 @@ private fun GenreResultsContent(
     genre: Genre,
     isLoading: Boolean,
     movies: List<MovieSummary>,
+    savedMovieIds: Set<Int>,
+    onToggleSave: ((MovieSummary) -> Unit)?,
     onMovieClick: (Int) -> Unit,
     onShareMovie: (MovieSummary) -> Unit
 ) {
@@ -557,6 +582,8 @@ private fun GenreResultsContent(
             MovieGridContent(
                 headerTitle = "${genre.name} Movies",
                 movies = movies,
+                savedMovieIds = savedMovieIds,
+                onToggleSave = onToggleSave,
                 onMovieClick = onMovieClick,
                 onShareMovie = onShareMovie
             )
@@ -568,6 +595,8 @@ private fun GenreResultsContent(
 private fun MovieGridContent(
     headerTitle: String,
     movies: List<MovieSummary>,
+    savedMovieIds: Set<Int>,
+    onToggleSave: ((MovieSummary) -> Unit)?,
     onMovieClick: (Int) -> Unit,
     onShareMovie: (MovieSummary) -> Unit
 ) {
@@ -580,16 +609,16 @@ private fun MovieGridContent(
         )
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 148.dp),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.navigationBars)
+            modifier = Modifier.fillMaxSize()
         ) {
             items(movies, key = { it.id }) { movie ->
                 MoviePosterCard(
                     movie = movie,
+                    isSaved = savedMovieIds.contains(movie.id),
+                    onToggleSave = onToggleSave?.let { handler -> { handler(movie) } },
                     onClick = { onMovieClick(movie.id) },
                     onShareClick = { onShareMovie(movie) },
                     modifier = Modifier.fillMaxWidth()

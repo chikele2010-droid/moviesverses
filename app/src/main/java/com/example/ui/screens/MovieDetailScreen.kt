@@ -32,6 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Person
@@ -94,6 +96,9 @@ import com.example.ui.util.ShareHelper
 @Composable
 fun MovieDetailScreen(
     movieId: Int,
+    savedMovieIds: Set<Int> = emptySet(),
+    onToggleSaveDetail: ((MovieDetail) -> Unit)? = null,
+    onToggleSaveSummary: ((com.example.data.model.MovieSummary) -> Unit)? = null,
     onBack: () -> Unit,
     onMovieClick: (Int) -> Unit
 ) {
@@ -160,8 +165,13 @@ fun MovieDetailScreen(
 
                 is MovieDetailContentState.Success -> {
                     val movie = content.movie
+                    val isSaved = savedMovieIds.contains(movie.id)
                     MovieDetailBody(
                         movie = movie,
+                        isSaved = isSaved,
+                        savedMovieIds = savedMovieIds,
+                        onToggleSave = onToggleSaveDetail?.let { handler -> { handler(movie) } },
+                        onToggleSaveSimilar = onToggleSaveSummary,
                         onPlayTrailer = { trailer -> viewModel.openTrailer(trailer) },
                         onShareMovie = { ShareHelper.shareMovieDetail(context, movie) },
                         onShareTrailer = { trailer ->
@@ -245,6 +255,10 @@ private fun FloatingDetailTopBar(
 @Composable
 private fun MovieDetailBody(
     movie: MovieDetail,
+    isSaved: Boolean,
+    savedMovieIds: Set<Int>,
+    onToggleSave: (() -> Unit)?,
+    onToggleSaveSimilar: ((com.example.data.model.MovieSummary) -> Unit)?,
     onPlayTrailer: (MovieTrailer) -> Unit,
     onShareMovie: () -> Unit,
     onShareTrailer: (MovieTrailer) -> Unit,
@@ -481,7 +495,7 @@ private fun MovieDetailBody(
             }
         }
 
-        // Primary Action Bar (Watch Trailer + Share Movie)
+        // Primary Action Bar (Watch Trailer + My List + Share)
         item(key = "detail_actions") {
             Row(
                 modifier = Modifier
@@ -511,33 +525,58 @@ private fun MovieDetailBody(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.watch_trailer),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1
                         )
                     }
                 }
 
-                FilledTonalButton(
-                    onClick = onShareMovie,
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = CinemaSurfaceHigh,
-                        contentColor = Color.White
-                    ),
+                if (onToggleSave != null) {
+                    FilledTonalButton(
+                        onClick = onToggleSave,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (isSaved) CinemaCrimson.copy(alpha = 0.24f) else CinemaSurfaceHigh,
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("detail_watchlist_button")
+                    ) {
+                        Icon(
+                            imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                            contentDescription = null,
+                            tint = if (isSaved) CinemaCrimson else Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(
+                                if (isSaved) R.string.in_watchlist else R.string.add_to_watchlist
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Surface(
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .testTag("detail_share_button")
+                    color = CinemaSurfaceHigh,
+                    border = BorderStroke(1.dp, CinemaOutline)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Share,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.share_movie),
-                        style = MaterialTheme.typography.labelLarge
-                    )
+                    IconButton(
+                        onClick = onShareMovie,
+                        modifier = Modifier.testTag("detail_share_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = stringResource(R.string.share_movie),
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
         }
@@ -638,6 +677,8 @@ private fun MovieDetailBody(
                 MovieRailSection(
                     title = stringResource(R.string.section_similar),
                     movies = movie.similarMovies,
+                    savedMovieIds = savedMovieIds,
+                    onToggleSave = onToggleSaveSimilar,
                     onMovieClick = onSimilarMovieClick,
                     onShareMovie = onShareSimilarMovie,
                     modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)

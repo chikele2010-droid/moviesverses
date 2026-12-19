@@ -29,4 +29,14 @@
     <string name="api_key_missing_title">TMDB API Key Required</string>
     <string name="api_key_missing_message">Add your TMDB_API_KEY in the AI Studio Secrets panel to load live trending movies, posters, and YouTube trailers.</string>
     <string name="share_chooser_title">Share Movie</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_watchlist">My List</string>
+    <string name="add_to_watchlist">My List</string>
+    <string name="in_watchlist">In My List</string>
+    <string name="remove_from_watchlist">Remove from My List</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_subtitle">Sign in with Google to explore trending movies, watch YouTube trailers, and sync your personal watchlist across devices.</string>
+    <string name="watchlist_empty_title">Your watchlist is empty</string>
+    <string name="watchlist_empty_subtitle">Tap the bookmark icon on any movie to save it to your personal cloud list.</string>
 </resources>

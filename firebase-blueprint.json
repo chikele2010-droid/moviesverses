@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "WatchlistMovie": {
+      "title": "WatchlistMovie",
+      "description": "A movie saved to a signed-in user's personal MoviesVerse watchlist.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this watchlist entry."
+        },
+        "movieId": {
+          "type": "integer",
+          "description": "TMDB numeric movie ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the movie."
+        },
+        "overview": {
+          "type": "string",
+          "description": "Movie synopsis or description."
+        },
+        "posterUrl": {
+          "type": "string",
+          "description": "Optional TMDB poster image URL."
+        },
+        "backdropUrl": {
+          "type": "string",
+          "description": "Optional TMDB backdrop image URL."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Optional ISO release date string."
+        },
+        "voteAverage": {
+          "type": "number",
+          "description": "TMDB average rating between 0 and 10."
+        },
+        "voteCount": {
+          "type": "integer",
+          "description": "Total TMDB vote count."
+        },
+        "genreNames": {
+          "type": "array",
+          "description": "Up to 10 genre labels for the movie."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "movieId",
+        "title",
+        "overview",
+        "voteAverage",
+        "voteCount",
+        "genreNames",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/watchlist/{movieId}": {
+      "schema": {
+        "$ref": "#/entities/WatchlistMovie"
+      },
+      "description": "Per-user saved movies watchlist isolated by Firebase Auth UID."
+    }
+  }
+}

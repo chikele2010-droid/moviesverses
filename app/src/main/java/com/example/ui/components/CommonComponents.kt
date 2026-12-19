@@ -34,6 +34,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Key
@@ -179,6 +181,8 @@ fun CinePulseSearchBar(
 fun HeroTrendingSpotlight(
     movie: MovieSummary,
     isLoadingTrailer: Boolean,
+    isSaved: Boolean = false,
+    onToggleSave: (() -> Unit)? = null,
     onWatchTrailer: () -> Unit,
     onOpenDetails: () -> Unit,
     onShare: () -> Unit,
@@ -363,6 +367,28 @@ fun HeroTrendingSpotlight(
                         )
                     }
 
+                    if (onToggleSave != null) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSaved) CinemaCrimson.copy(alpha = 0.9f) else CinemaSurfaceHigh.copy(alpha = 0.92f),
+                            border = BorderStroke(1.dp, if (isSaved) CinemaCrimson else CinemaOutline)
+                        ) {
+                            IconButton(
+                                onClick = onToggleSave,
+                                modifier = Modifier.testTag("hero_save_button")
+                            ) {
+                                Icon(
+                                    imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                    contentDescription = stringResource(
+                                        if (isSaved) R.string.in_watchlist else R.string.add_to_watchlist
+                                    ),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = CinemaSurfaceHigh.copy(alpha = 0.92f),
@@ -391,6 +417,8 @@ fun MovieRailSection(
     title: String,
     movies: List<MovieSummary>,
     showRankNumbers: Boolean = false,
+    savedMovieIds: Set<Int> = emptySet(),
+    onToggleSave: ((MovieSummary) -> Unit)? = null,
     onMovieClick: (Int) -> Unit,
     onShareMovie: (MovieSummary) -> Unit,
     modifier: Modifier = Modifier
@@ -430,6 +458,8 @@ fun MovieRailSection(
                 MoviePosterCard(
                     movie = movie,
                     rankNumber = if (showRankNumbers && index < 10) index + 1 else null,
+                    isSaved = savedMovieIds.contains(movie.id),
+                    onToggleSave = onToggleSave?.let { handler -> { handler(movie) } },
                     onClick = { onMovieClick(movie.id) },
                     onShareClick = { onShareMovie(movie) },
                     modifier = Modifier.width(142.dp)
@@ -443,6 +473,8 @@ fun MovieRailSection(
 fun MoviePosterCard(
     movie: MovieSummary,
     rankNumber: Int? = null,
+    isSaved: Boolean = false,
+    onToggleSave: (() -> Unit)? = null,
     onClick: () -> Unit,
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -528,6 +560,36 @@ fun MoviePosterCard(
                         tint = Color.White,
                         modifier = Modifier.size(14.dp)
                     )
+                }
+            }
+
+            // Optional Bookmark toggle bottom-right (48dp touch target)
+            if (onToggleSave != null) {
+                IconButton(
+                    onClick = onToggleSave,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .testTag("bookmark_movie_card_${movie.id}")
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSaved) CinemaCrimson.copy(alpha = 0.92f)
+                                else CinemaBlack.copy(alpha = 0.68f)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                            contentDescription = stringResource(
+                                if (isSaved) R.string.in_watchlist else R.string.add_to_watchlist
+                            ),
+                            tint = Color.White,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
                 }
             }
 

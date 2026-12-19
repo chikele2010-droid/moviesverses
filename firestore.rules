@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWatchlistMovie(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.movieId is int &&
+             data.movieId > 0 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 300 &&
+             data.overview is string &&
+             data.overview.size() <= 4000 &&
+             (!('posterUrl' in data) || data.posterUrl == null || (data.posterUrl is string && data.posterUrl.size() <= 500)) &&
+             (!('backdropUrl' in data) || data.backdropUrl == null || (data.backdropUrl is string && data.backdropUrl.size() <= 500)) &&
+             (!('releaseDate' in data) || data.releaseDate == null || (data.releaseDate is string && data.releaseDate.size() <= 40)) &&
+             data.voteAverage is number &&
+             data.voteAverage >= 0 &&
+             data.voteAverage <= 10 &&
+             data.voteCount is int &&
+             data.voteCount >= 0 &&
+             data.genreNames is list &&
+             data.genreNames.size() <= 10 &&
+             (data.genreNames.size() == 0 || data.genreNames[0] is string) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/watchlist/{movieId} {
+      allow get: if isOwner(userId) && isValidId(movieId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(movieId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'movieId', 'title', 'overview',
+                         'voteAverage', 'voteCount', 'genreNames',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'movieId', 'title', 'overview',
+                         'posterUrl', 'backdropUrl', 'releaseDate',
+                         'voteAverage', 'voteCount', 'genreNames',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidWatchlistMovie(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(movieId) &&
+                       isValidWatchlistMovie(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().movieId == existing().movieId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'overview', 'posterUrl', 'backdropUrl',
+                         'releaseDate', 'voteAverage', 'voteCount',
+                         'genreNames', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(movieId);
+    }
+  }
+}
